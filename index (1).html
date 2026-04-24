@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Açaí Future OS - Sistema Profissional Completo</title>
+    <style>
+        :root {
+            --neon-roxo: #bc13fe; --neon-azul: #01ffff; --neon-verde: #39ff14;
+            --neon-rosa: #ff0055; --fundo-dark: #0a0a0c;
+            --glass: rgba(255, 255, 255, 0.03); --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif; background-color: var(--fundo-dark);
+            background-image: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0a0a0c 100%);
+            color: #e0e0e0; margin: 0; display: flex; height: 100vh; overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar { width: 260px; background: rgba(0, 0, 0, 0.95); border-right: 2px solid var(--neon-roxo); display: flex; flex-direction: column; transition: 0.3s; z-index: 10000; }
+        @media (max-width: 768px) { .sidebar { position: fixed; left: -260px; height: 100%; } .sidebar.ativa { left: 0; } }
+        .menu-item { padding: 20px 30px; cursor: pointer; display: flex; align-items: center; gap: 15px; font-size: 0.75rem; border-bottom: 1px solid var(--glass-border); color: #ccc; }
+        .menu-item:hover { background: var(--glass); color: var(--neon-azul); border-left: 4px solid var(--neon-azul); }
+
+        /* MAIN */
+        .main { flex: 1; display: flex; flex-direction: column; width: 100%; overflow: hidden; }
+        header { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: rgba(0, 0, 0, 0.5); border-bottom: 1px solid var(--glass-border); }
+        .container { padding: 20px; overflow-y: auto; flex: 1; }
+
+        /* DASHBOARD CARDS (RELATÓRIO) */
+        .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .dash-card { background: rgba(0,0,0,0.4); padding: 20px; border-radius: 15px; border-top: 3px solid var(--neon-roxo); text-align: center; border: 1px solid var(--glass-border); }
+        .dash-card small { font-size: 0.6rem; color: #aaa; text-transform: uppercase; display: block; margin-bottom: 5px; }
+        .dash-card h3 { margin: 0; font-size: 1.1rem; }
+
+        /* BOTÕES DE FILTRO */
+        .filtros-area { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+        .btn-filtro { background: transparent; border: 1px solid var(--neon-roxo); color: var(--neon-roxo); padding: 8px 15px; border-radius: 5px; cursor: pointer; font-family: 'Orbitron'; font-size: 0.6rem; }
+        .btn-filtro.ativo { background: var(--neon-roxo); color: white; box-shadow: 0 0 10px var(--neon-roxo); }
+        .btn-export { background: var(--neon-verde); color: #000; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-family: 'Orbitron'; font-size: 0.6rem; font-weight: bold; margin-left: auto; }
+
+        /* CARDÁPIO GRID */
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+        .produto-card { background: var(--glass); border-radius: 20px; overflow: hidden; border: 1px solid var(--glass-border); transition: 0.3s; position: relative; display: flex; flex-direction: column; }
+        .produto-img-box { width: 100%; height: 160px; overflow: hidden; }
+        .produto-img { width: 100%; height: 100%; object-fit: cover; }
+        .tag-destaque { position: absolute; top: 10px; left: 10px; background: var(--neon-roxo); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.5rem; font-weight: bold; z-index: 5; }
+
+        /* PEDIDOS NOVOS */
+        .pedido-card { background: rgba(255,255,255,0.05); border: 1px solid var(--neon-roxo); border-radius: 15px; padding: 15px; animation: pulse 2s infinite; margin-bottom: 15px; }
+        @keyframes pulse { 0%, 100% { border-color: var(--neon-roxo); } 50% { border-color: var(--neon-azul); } }
+
+        input, textarea, select { background: rgba(255,255,255,0.05); border: 1px solid var(--neon-roxo); padding: 12px; color: white; border-radius: 8px; width: 100%; margin-bottom: 10px; font-family: 'Orbitron'; font-size: 0.7rem; }
+        .btn-neon { background: transparent; border: 1px solid var(--neon-azul); color: var(--neon-azul); padding: 12px; border-radius: 10px; width: 100%; cursor: pointer; font-family: 'Orbitron'; font-size: 0.7rem; font-weight: bold; }
+        
+        .painel { display: none; }
+        .painel.ativo { display: block; }
+        #boas-vindas { display: none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--neon-roxo); color: white; padding: 15px 30px; border-radius: 50px; z-index: 11000; box-shadow: 0 0 30px var(--neon-roxo); font-weight: bold; }
+        #overlay-mobile { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9999; }
+    </style>
+</head>
+<body>
+
+    <div id="boas-vindas">🌟 SEJA BEM-VINDO AO FUTURO!</div>
+    <div id="overlay-mobile" onclick="toggleMenu()"></div>
+
+    <aside class="sidebar">
+        <h2 style="text-align:center; color:var(--neon-roxo); padding:20px; margin:0;">ACAI OS</h2>
+        <div class="menu-item" onclick="navegar('cliente')">🛒 CARDÁPIO</div>
+        <div class="menu-item" onclick="acessoSeguro('pedidos')">🔔 PEDIDOS <span id="badge-pedidos" style="background:var(--neon-rosa); color:white; border-radius:50%; padding:2px 8px; margin-left:10px; display:none;">0</span></div>
+        <div class="menu-item" onclick="acessoSeguro('relatorios')">📈 RELATÓRIOS</div>
+        <div class="menu-item" onclick="acessoSeguro('admin')">⚙️ GESTÃO</div>
+        <div class="menu-item" onclick="acessoSeguro('ti')">🛠️ TERMINAL TI</div>
+    </aside>
+
+    <main class="main">
+        <header>
+            <button onclick="toggleMenu()" style="background:none; border:1px solid var(--neon-azul); color:var(--neon-azul); padding:8px 15px; cursor:pointer; font-family:'Orbitron';">☰ MENU</button>
+            <div id="relogio" style="color:var(--neon-azul)">00:00:00</div>
+        </header>
+
+        <div class="container">
+            
+            <section id="painel-cliente" class="painel ativo">
+                <input type="text" id="cli-nome" placeholder="NOME DO CLIENTE...">
+                <div id="grid-produtos" class="menu-grid"></div>
+            </section>
+
+            <section id="painel-pedidos" class="painel">
+                <h2 style="color:var(--neon-azul)">PEDIDOS NOVOS</h2>
+                <div id="lista-pendentes" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:15px;"></div>
+            </section>
+
+            <section id="painel-relatorios" class="painel">
+                <div class="filtros-area">
+                    <button class="btn-filtro ativo" id="f-dia" onclick="setFiltro('dia')">DIA</button>
+                    <button class="btn-filtro" id="f-semana" onclick="setFiltro('semana')">SEMANA</button>
+                    <button class="btn-filtro" id="f-mes" onclick="setFiltro('mes')">MÊS</button>
+                    <button class="btn-export" onclick="exportarTXT()">📥 EXPORTAR TXT</button>
+                </div>
+
+                <div class="dash-grid">
+                    <div class="dash-card" style="border-color: var(--neon-azul);">
+                        <small id="lbl-bruto">Vendido (Dia)</small>
+                        <h3 id="res-bruto" style="color: var(--neon-azul);">R$ 0,00</h3>
+                    </div>
+                    <div class="dash-card" style="border-color: var(--neon-rosa);">
+                        <small id="lbl-gasto">Gasto (Dia)</small>
+                        <h3 id="res-gasto" style="color: var(--neon-rosa);">R$ 0,00</h3>
+                    </div>
+                    <div class="dash-card" style="border-color: var(--neon-verde);">
+                        <small id="lbl-lucro">Lucro (Dia)</small>
+                        <h3 id="res-lucro" style="color: var(--neon-verde);">R$ 0,00</h3>
+                    </div>
+                </div>
+
+                <div style="overflow-x:auto; background:var(--glass); border-radius:10px;">
+                    <table style="width:100%; border-collapse:collapse; font-size:0.75rem;">
+                        <thead><tr style="color:var(--neon-roxo); text-align:left; border-bottom:1px solid var(--neon-roxo)">
+                            <th style="padding:15px">DATA</th><th>CLIENTE</th><th>ITEM</th><th>VALOR</th><th>LUCRO</th>
+                        </tr></thead>
+                        <tbody id="corpo-vendas"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="painel-admin" class="painel">
+                <div style="max-width:500px; margin:auto; background:var(--glass); padding:20px; border-radius:15px;">
+                    <h4 style="color:var(--neon-azul)">NOVO ITEM E CUSTOS</h4>
+                    <input type="text" id="p-nome" placeholder="Nome">
+                    <input type="number" id="p-preco" placeholder="Preço de Venda">
+                    <input type="number" id="p-custo" placeholder="Custo por dose (Pote/Açaí/Adic)">
+                    <input type="text" id="p-tag" placeholder="Tag (Ex: Promo)">
+                    <input type="file" id="p-img">
+                    <button class="btn-neon" onclick="salvarProduto()">CADASTRAR</button>
+                </div>
+            </section>
+
+            <section id="painel-ti" class="painel">
+                <div style="background:#000; padding:20px; border:1px solid var(--neon-verde); border-radius:10px;">
+                    <pre style="color:var(--neon-verde)">> DATABASE ENCRYPTED<br>> STATUS: OPERATIONAL</pre>
+                    <button class="btn-neon" onclick="localStorage.clear(); location.reload();" style="border-color:var(--neon-rosa); color:var(--neon-rosa); width:auto;">LIMPAR TUDO</button>
+                </div>
+            </section> 
+            <div id="status-pedido-cliente" style="display:none; margin-bottom: 20px; padding: 15px; border-radius: 10px; background: rgba(0,255,255,0.1); border: 1px solid var(--neon-azul); text-align: center;">
+    <span id="txt-status" style="color: var(--neon-azul); font-weight: bold; font-size: 0.9rem;">⏳ AGUARDANDO CONFIRMAÇÃO...</span>
+</div>
+
+
+        </div>
+    </main>
+
+    <script>
+        let vendas = JSON.parse(localStorage.getItem('v_ok')) || [];
+        let pendentes = JSON.parse(localStorage.getItem('v_wait')) || [];
+        let produtos = JSON.parse(localStorage.getItem('v_prod')) || [];
+        let filtroAtual = 'dia';
+
+        function sync() {
+            localStorage.setItem('v_ok', JSON.stringify(vendas));
+            localStorage.setItem('v_wait', JSON.stringify(pendentes));
+            localStorage.setItem('v_prod', JSON.stringify(produtos));
+            atualizarBadge();
+        }
+
+        setInterval(() => { document.getElementById('relogio').innerText = new Date().toLocaleTimeString(); }, 1000);
+
+        function navegar(p) {
+            document.querySelectorAll('.painel').forEach(s => s.classList.remove('ativo'));
+            document.getElementById('painel-' + p).classList.add('ativo');
+            if(window.innerWidth <= 768) toggleMenu();
+            if(p === 'cliente') renderCardapio();
+            if(p === 'pedidos') renderPendentes();
+            if(p === 'relatorios') renderRelatorios();
+        }
+
+        function acessoSeguro(p) { if(prompt("SENHA:") === "123") navegar(p); }
+        function toggleMenu() { 
+            const s = document.querySelector('.sidebar');
+            s.classList.toggle('ativa');
+            document.getElementById('overlay-mobile').style.display = s.classList.contains('ativa') ? 'block' : 'none';
+        }
+
+        // --- PRODUTOS ---
+        function salvarProduto() {
+            const nome = document.getElementById('p-nome').value;
+            const preco = parseFloat(document.getElementById('p-preco').value);
+            const custo = parseFloat(document.getElementById('p-custo').value) || 0;
+            const tag = document.getElementById('p-tag').value;
+            const imgFile = document.getElementById('p-img').files[0];
+
+            const r = new FileReader();
+            r.onload = (e) => {
+                produtos.push({ id: Date.now(), nome, preco, custo, tag, img: e.target.result });
+                sync(); alert("Salvo!");
+            };
+            if(imgFile) r.readAsDataURL(imgFile);
+            else { produtos.push({ id: Date.now(), nome, preco, custo, tag, img: '' }); sync(); alert("Salvo!"); }
+        }
+
+        function renderCardapio() {
+            document.getElementById('grid-produtos').innerHTML = produtos.map(p => `
+                <div class="produto-card">
+                    ${p.tag ? `<div class="tag-destaque">${p.tag}</div>` : ''}
+                    <div class="produto-img-box"><img src="${p.img || 'https://via.placeholder.com/300x150'}" class="produto-img"></div>
+                    <div style="padding:15px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <h4 style="margin:0; font-size:0.8rem;">${p.nome}</h4>
+                            <span style="color:var(--neon-verde); font-weight:bold;">R$ ${p.preco.toFixed(2)}</span>
+                        </div>
+                        <button class="btn-neon" onclick="pedir('${p.nome}', ${p.preco}, ${p.custo})">SOLICITAR PEDIDO</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- PEDIDOS ---
+        function pedir(item, preco, custo) {
+            const cli = document.getElementById('cli-nome').value.trim() || "CLIENTE";
+            const ja = vendas.some(v => v.cliente.toLowerCase() === cli.toLowerCase());
+            if(!ja && cli !== "CLIENTE") {
+                document.getElementById('boas-vindas').style.display = 'block';
+                setTimeout(() => document.getElementById('boas-vindas').style.display = 'none', 4000);
+            }
+            pendentes.push({ id: Date.now(), cliente: cli, item, preco, custo, data: new Date().toISOString() });
+            sync(); alert("Pedido enviado ao dono!");
+        }
+
+        function renderPendentes() {
+            document.getElementById('lista-pendentes').innerHTML = pendentes.map(p => `
+                <div class="pedido-card">
+                    <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--neon-azul); margin-bottom:10px;">
+                        <span>NOVO PEDIDO</span><span>${new Date(p.id).toLocaleTimeString()}</span>
+                    </div>
+                    <strong>${p.cliente}</strong><br>${p.item}<br>
+                    <span style="color:var(--neon-verde)">R$ ${p.preco.toFixed(2)}</span>
+                    <div style="display:flex; gap:10px; margin-top:15px;">
+                        <button onclick="decidir(${p.id}, true)" style="flex:1; background:var(--neon-verde); border:none; padding:10px; border-radius:5px; font-weight:bold; cursor:pointer;">ACEITAR</button>
+                        <button onclick="decidir(${p.id}, false)" style="flex:1; background:var(--neon-rosa); color:white; border:none; padding:10px; border-radius:5px; font-weight:bold; cursor:pointer;">RECUSAR</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function decidir(id, ok) {
+            if(ok) {
+                const p = pendentes.find(x => x.id === id);
+                vendas.push(p);
+            }
+            pendentes = pendentes.filter(x => x.id !== id);
+            sync(); renderPendentes();
+        }
+
+        // --- RELATÓRIOS CORRIGIDOS ---
+        function setFiltro(f) {
+            filtroAtual = f;
+            document.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('ativo'));
+            document.getElementById('f-' + f).classList.add('ativo');
+            renderRelatorios();
+        }
+
+        function renderRelatorios() {
+            const agora = new Date();
+            let filtrados = vendas;
+
+            if(filtroAtual === 'dia') {
+                filtrados = vendas.filter(v => new Date(v.data).toLocaleDateString() === agora.toLocaleDateString());
+                updateLabels("Dia");
+            } else if(filtroAtual === 'semana') {
+                const sete = new Date().setDate(agora.getDate() - 7);
+                filtrados = vendas.filter(v => new Date(v.data) >= sete);
+                updateLabels("Semana");
+            } else if(filtroAtual === 'mes') {
+                filtrados = vendas.filter(v => new Date(v.data).getMonth() === agora.getMonth());
+                updateLabels("Mês");
+            }
+
+            const bruto = filtrados.reduce((a, b) => a + b.preco, 0);
+            const gasto = filtrados.reduce((a, b) => a + b.custo, 0);
+            const lucro = bruto - gasto;
+
+            document.getElementById('res-bruto').innerText = `R$ ${bruto.toFixed(2)}`;
+            document.getElementById('res-gasto').innerText = `R$ ${gasto.toFixed(2)}`;
+            document.getElementById('res-lucro').innerText = `R$ ${lucro.toFixed(2)}`;
+
+            document.getElementById('corpo-vendas').innerHTML = filtrados.slice().reverse().map(v => `
+                <tr style="border-bottom:1px solid var(--glass-border)">
+                    <td style="padding:15px">${new Date(v.data).toLocaleDateString()}</td>
+                    <td>${v.cliente}</td>
+                    <td>${v.item}</td>
+                    <td>R$ ${v.preco.toFixed(2)}</td>
+                    <td style="color:var(--neon-verde)">R$ ${(v.preco - v.custo).toFixed(2)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateLabels(t) {
+            document.getElementById('lbl-bruto').innerText = `Vendido (${t})`;
+            document.getElementById('lbl-gasto').innerText = `Gasto (${t})`;
+            document.getElementById('lbl-lucro').innerText = `Lucro (${t})`;
+        }
+
+        function exportarTXT() {
+            let t = `RELATORIO ${filtroAtual.toUpperCase()}\nBruto: ${document.getElementById('res-bruto').innerText}\nLucro: ${document.getElementById('res-lucro').innerText}\n`;
+            const b = new Blob([t], {type: 'text/plain'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(b); a.download = 'relatorio.txt'; a.click();
+        }
+
+        function atualizarBadge() {
+            const b = document.getElementById('badge-pedidos');
+            if(pendentes.length > 0) { b.innerText = pendentes.length; b.style.display = 'inline-block'; }
+            else b.style.display = 'none';
+        }
+
+        renderCardapio();
+        atualizarBadge();
+        
+        // Variável para controlar o rastreamento do pedido atual do cliente
+let pedidoAtualId = null;
+
+function pedir(item, preco, custo) {
+    const cli = document.getElementById('cli-nome').value.trim() || "CLIENTE";
+    
+    // Criamos o objeto do pedido
+    const novoPedido = { 
+        id: Date.now(), 
+        cliente: cli, 
+        item, 
+        preco, 
+        custo, 
+        data: new Date().toISOString() 
+    };
+
+    pendentes.push(novoPedido);
+    pedidoAtualId = novoPedido.id; // Armazena o ID para rastrear
+    
+    sync();
+    
+    // Feedback visual imediato na tela do cliente
+    const areaStatus = document.getElementById('status-pedido-cliente');
+    const txtStatus = document.getElementById('txt-status');
+    
+    areaStatus.style.display = 'block';
+    txtStatus.innerHTML = `⏳ PEDIDO ENVIADO: ${item}<br><small>Aguardando o preparo...</small>`;
+    txtStatus.style.color = "var(--neon-azul)";
+
+    // Inicia a verificação automática de status
+    checarStatusPedido();
+}
+
+function checarStatusPedido() {
+    if (!pedidoAtualId) return;
+
+    const loopStatus = setInterval(() => {
+        // Verifica se o pedido saiu dos pendentes e foi para vendas (aceito)
+        const foiAceito = vendas.find(v => v.id === pedidoAtualId);
+        const foiRecusado = !pendentes.find(p => p.id === pedidoAtualId) && !foiAceito;
+
+        if (foiAceito) {
+            const txtStatus = document.getElementById('txt-status');
+            txtStatus.innerHTML = `✅ SEU PEDIDO DE "${foiAceito.item}" FOI ACEITO E ESTÁ EM PREPARO!`;
+            txtStatus.style.color = "var(--neon-verde)";
+            document.getElementById('status-pedido-cliente').style.borderColor = "var(--neon-verde)";
+            
+            // Toca um alerta sonoro opcional ou remove o aviso após 10 segundos
+            setTimeout(() => { 
+                document.getElementById('status-pedido-cliente').style.display = 'none';
+                pedidoAtualId = null;
+            }, 10000);
+            
+            clearInterval(loopStatus);
+        } 
+        
+        if (foiRecusado) {
+            const txtStatus = document.getElementById('txt-status');
+            txtStatus.innerHTML = `❌ DESCULPE, O PEDIDO NÃO PODE SER ACEITO NO MOMENTO.`;
+            txtStatus.style.color = "var(--neon-rosa)";
+            
+            setTimeout(() => { 
+                document.getElementById('status-pedido-cliente').style.display = 'none';
+                pedidoAtualId = null;
+            }, 5000);
+            
+            clearInterval(loopStatus);
+        }
+    }, 2000); // Checa a cada 2 segundos
+}
+
+ condition ? true : false
+
+    </script>
+</body>
+</html>
